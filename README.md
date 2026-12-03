@@ -2,62 +2,77 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt)
 
-**Notebooks:** [Scheduling study (Colab)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt) · [GEOPM power calibration (Kaggle)](https://www.kaggle.com/code/kyrianadimora/geopm-validation)  
+**Notebooks:** [Full v2 study (Colab)](https://colab.research.google.com/drive/1wAaVE5B3sWmyAv1qA80JPaR-olffkQLa) · [Scheduling study, v1 (Colab)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt) · [Mechanism ablation and sensitivity (Colab)](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy) · [GEOPM power calibration (Kaggle)](https://www.kaggle.com/code/kyrianadimora/geopm-validation)  
 **Data:** [ALCF Public Data](https://reports.alcf.anl.gov/data/)  
-**Paper:** IEEE Transactions on Computers (under review)
+**Paper:** under review
 
 ---
 
 ## Overview
 
-Large computing facilities increasingly operate under a facility-wide **power cap**, yet their job schedulers treat every powered-on node as free capacity. Under a cap, an idle node still draws about half of its busy power. It also occupies part of the power budget, so it wastes energy and blocks jobs that could otherwise run.
+Large computing facilities increasingly operate under a facility-wide **power cap**, yet their job schedulers decide which jobs to start from node availability alone. Once running jobs and idle nodes fill the power budget, a waiting job cannot start even when nodes are free, so the machine wastes both energy and capacity.
 
 **EAPS** (Energy-Aware Power-State Scheduler) coordinates three decisions in every 60-second scheduling round:
 
-1. **Power-aware admission.** A job starts only if total facility power stays under the cap. When the cap blocks a start, the job runs at a reduced frequency instead.
-2. **Demand-adaptive warm pool.** The scheduler keeps just enough idle nodes on to absorb expected demand and switches the rest off.
+1. **Cap-aware admission with frequency selection.** A job starts only if total facility power stays under the cap. When the cap, rather than node availability, blocks a start, the job runs at the highest reduced frequency that fits. The EASY backfilling test uses the job's stretched time limit, so slowed jobs cannot delay the reserved job's nodes.
+2. **Release before slowing, with break-even power-down.** Idle nodes beyond what waiting jobs can use under the cap are switched off after the energy break-even time of a power cycle (6.7 minutes), adjusted by a short-term demand forecast; when the cap blocks a job, surplus idle power is released before any job is slowed.
 3. **Pluggable job ordering.** Shortest-job-first by default; a learned policy can be substituted.
 
-Node power levels are calibrated on **10.7 million GEOPM measurements** from the Argonne Leadership Computing Facility. They are validated on **864 nodes held out from calibration** (7.3% mean absolute percentage error).
+Busy and idle node power are taken from **10.7 million GEOPM measurements** from the Argonne Leadership Computing Facility. A node-disjoint check on **864 held-out nodes** measures how far individual nodes deviate from those levels (7.3% mean absolute percentage error).
 
 ## Key results
 
 Production job traces from ALCF Polaris (in production), Mira (retired at the end of 2019), and Cooley (retired at the end of 2023); 40 paired windows of 500 jobs per system; 95% bootstrap confidence intervals.
 
-**EAPS vs. the strongest baseline under an 85% power cap.** The baseline is EASY backfilling with shortest-job-first ordering and timeout-based node power-down.
+**The baseline matters.** If timeout power-down is modeled as acting only while the queue is empty, a single job blocked by the cap keeps every idle node on. Correcting this alone lowers the baseline's energy by 10.4%–15.2%, and a frequency-selecting scheduler appears to save 14.3%–17.9% against the queue-gated baseline but 3.1%–4.4% against the corrected one. All results below use baselines that power nodes down as production resource managers do.
 
-| System  | Energy  | Throughput           | Mean wait              |
-|---------|---------|----------------------|------------------------|
-| Polaris | −11.9%  | no significant change | no significant change |
-| Mira    | −17.0%  | +10.6%               | no significant change  |
-| Cooley  | −14.9%  | +7.5%                | no significant change  |
+**EAPS vs. the strongest baseline under an 85% power cap** (EASY backfilling, shortest-job-first order, 30-minute timeout power-down):
 
-- No power-cap violations in any run.
-- 22%–59% less energy than EASY backfilling with all nodes always on.
-- Savings hold across every power-state assumption tested: off-state power, boot time, compute-bound share, and baseline timeout.
+| System  | Energy | Throughput            | Mean wait              |
+|---------|--------|-----------------------|------------------------|
+| Polaris | −7.3%  | no significant change | no significant change  |
+| Mira    | −3.5%  | +1.8%                 | no significant change  |
+| Cooley  | −6.3%  | +5.3%                 | no significant change  |
+
+- No power-cap violations in any run; with node power variation drawn from the GEOPM data, a 2% admission margin removes nearly all overshoots.
+- Without a cap: 0.9%–3.0% less energy than the strongest baseline, and 23%–55% less than EASY with all nodes always on.
+
+**Where the gains come from (85% cap, energy vs. strongest baseline).**
+
+| Configuration                  | Polaris      | Mira         | Cooley  |
+|--------------------------------|--------------|--------------|---------|
+| Frequency selection only       | −4.6%        | −3.1%        | −4.5%   |
+| EAPS (both)                    | −7.3%        | −3.5%        | −6.3%   |
+| EAPS vs. frequency only        | −2.8%        | −0.4% (n.s.) | −1.9%   |
+
+**What does not pay off.** Reserving power for the head-of-queue job lengthens mean waits by 34%–223% because time limits overestimate runtimes. Even a perfect demand forecast improves power-down by at most 0.5% over the plain break-even rule. Job ordering does not change energy but governs waiting time.
+
+<p align="center">
+  <img src="figures/fig_baseline.png" width="60%" alt="Effect of the baseline model"/>
+</p>
+<p align="center"><sub>Measured savings depend on how the baseline powers nodes down.</sub></p>
 
 <p align="center">
   <img src="figures/fig_energy.png" width="95%" alt="Energy change of EAPS"/>
 </p>
-<p align="center"><sub>Energy change with 95% confidence intervals: (a) vs. the strongest baseline, (b) vs. EASY with all nodes always on.</sub></p>
+<p align="center"><sub>(a) Energy change vs. the strongest baseline; (b) energy by node state.</sub></p>
 
 <p align="center">
-  <img src="figures/fig_service.png" width="46%" alt="Service under the cap"/>
-  <img src="figures/fig_sensitivity.png" width="46%" alt="Sensitivity"/>
+  <img src="figures/fig_sensitivity.png" width="95%" alt="Sensitivity"/>
 </p>
-<p align="center"><sub>Left: service under the cap. Right: energy saving under varied power-state assumptions (Polaris, 85% cap).</sub></p>
+<p align="center"><sub>Energy change under 17 variations of the power and timing assumptions on each system (85% cap).</sub></p>
 
 ## Reproducing the results
 
-### Scheduling study (Google Colab)
+### Full study (Google Colab)
 
-Open the [Colab notebook](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt), choose **Runtime → Run all**, and upload the three ALCF job traces when prompted:
+Open the [v2 Colab notebook](https://colab.research.google.com/drive/1wAaVE5B3sWmyAv1qA80JPaR-olffkQLa) (or upload `notebooks/EAPS_v2_run.ipynb` to Colab), choose **Runtime → Run all**, and upload the three ALCF job traces when prompted:
 
 - `ANL-ALCF-DJC-POLARIS_20240101_20241031.csv.gz`
 - `ANL-ALCF-DJC-MIRA_20190101_20191231.csv.gz`
 - `ANL-ALCF-DJC-COOLEY_20190101_20191231.csv.gz`
 
-The notebook runs every policy with and without the power cap, runs the sensitivity study, and downloads the results.
+It runs every policy with and without the cap, the queue-gated baseline comparison, the sensitivity sweeps, node power noise, warm-up and 2,000-job windows, the forecast comparison, and Mira with 512-node power blocks, then downloads `eaps_v2_results.zip` (unzip into `results/v2/`). `notebooks/EAPS_v2b_run.ipynb` repeats the robustness experiments for the final configuration (unzip into `results/v2b/`). The earlier notebooks ([scheduling study](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt), [ablation](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy)) reproduce the first version of the study, which used the queue-gated baseline.
 
 ### GEOPM power calibration (Kaggle)
 
@@ -75,15 +90,22 @@ pip install -r requirements.txt
 
 # Main study for one system (85% cap, 40 paired windows)
 python code/ea_powersim.py --trace data/ANL-ALCF-DJC-COOLEY_20190101_20191231.csv.gz \
-       --machine COOLEY --cap 0.85 --max-windows 40 --out results/COOLEY_cap85
+       --machine COOLEY --cap 0.85 --max-windows 40 \
+       --policies easy_pd,easy_pd_sjbf,easy_pd_sjbf_dvfs,ea_nores --out results/COOLEY_cap85
 
 # Sensitivity study
 python code/ea_powersim.py --trace data/ANL-ALCF-DJC-POLARIS_20240101_20241031.csv.gz \
-       --machine POLARIS --cap 0.85 --sweep --policies easy_pd_sjbf,ea \
+       --machine POLARIS --cap 0.85 --sweep --sweep2 --sweep3 \
+       --policies easy_pd_sjbf,easy_pd_sjbf_dvfs,ea_nores \
        --max-windows 40 --out results/POLARIS_sweep
 
-# Figures and statistics
-python code/make_figures.py --results results --out figures --png
+# Decomposition (one system); ea_nores is the final EAPS configuration
+python code/ea_powersim.py --trace data/ANL-ALCF-DJC-COOLEY_20190101_20191231.csv.gz \
+       --machine COOLEY --cap 0.85 --max-windows 40 \
+       --policies easy_pd_sjbf,easy_pd_sjbf_dvfs,ea_nodvfs_nores,ea_nores --out results/COOLEY_decomp
+
+# Figures and statistics (v2 results)
+python code/make_figures_v2.py --v2 results/v2 --v2b results/v2b --out figures
 
 # GEOPM node power calibration (node-disjoint hold-out); also available as a Kaggle notebook
 python code/geopm_calibrate.py --data-dir data/geopm --cap 155 \
@@ -106,7 +128,7 @@ python code/ea_powersim.py --synthetic --debug --out selftest
 | Off                         | 10 W (5–20 W in sensitivity study) | Assumption                 |
 | Booting                     | P_busy for 300 s (120–600 s)       | Assumption                 |
 
-A job's runtime at frequency ratio *r* scales as t · (β/r + 1 − β), with β = 0.7 (0.5–0.9 in the sensitivity study). Energy is the power of every node integrated over time, and the cap is checked in every round. No value is scaled or adjusted.
+A job's runtime at frequency ratio *r* scales as t · (β/r + 1 − β), with β = 0.7 (0.5–0.9 in the sensitivity study) and the frequency exponent fixed at 3. Energy is the power of every node integrated over time, and the cap is checked in every round. No value is scaled or adjusted.
 
 ## Repository layout
 
@@ -119,7 +141,11 @@ code/
 notebooks/
   EAPS_energy_run.ipynb           main study (Colab)
   EAPS_GAT_ordering_run.ipynb     learned ordering (Colab)
+  EAPS_revision_run.ipynb         mechanism ablation and sensitivity (Colab)
+  EAPS_v2_run.ipynb               v2: corrected baselines, decomposition, robustness (Colab)
+  EAPS_v2b_run.ipynb              v2b: robustness of the final configuration (Colab)
 results/                per-window outputs of the main study
+results/revision/       mechanism ablation and three-system sensitivity
 figures/                generated figures and stats.json
 paper/                  LaTeX source of the manuscript
 requirements.txt
