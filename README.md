@@ -2,7 +2,7 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt)
 
-**Notebooks:** [Full v2 study (Colab)](https://colab.research.google.com/drive/1wAaVE5B3sWmyAv1qA80JPaR-olffkQLa) · [Scheduling study, v1 (Colab)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt) · [Mechanism ablation and sensitivity (Colab)](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy) · [GEOPM power calibration (Kaggle)](https://www.kaggle.com/code/kyrianadimora/geopm-validation)  
+**Notebooks:** [Full v2 study (Colab)](https://colab.research.google.com/drive/1wAaVE5B3sWmyAv1qA80JPaR-olffkQLa) · [v2b robustness of the final configuration (Colab)](https://colab.research.google.com/drive/1qgC5uHvUgm2P7_c92EvDKjh377P0vbLf) · [Scheduling study, v1 (Colab)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt) · [Mechanism ablation and sensitivity (Colab)](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy) · [GEOPM power calibration (Kaggle)](https://www.kaggle.com/code/kyrianadimora/geopm-validation)  
 **Data:** [ALCF Public Data](https://reports.alcf.anl.gov/data/)  
 **Paper:** under review
 
@@ -34,13 +34,15 @@ Production job traces from ALCF Polaris (in production), Mira (retired at the en
 | Mira    | −3.5%  | +1.8%                 | no significant change  |
 | Cooley  | −6.3%  | +5.3%                 | no significant change  |
 
-- No power-cap violations in any run; with node power variation drawn from the GEOPM data, a 2% admission margin removes nearly all overshoots.
+- No power-cap violations in any run; with node power variation drawn from the GEOPM data, a 2% admission margin removes every overshoot while EAPS still saves 5.9%–6.7%.
+- Across 17 variations of the power and timing assumptions, EAPS saves 1.1%–9.7% with every confidence interval below zero and no reliable increase in waiting time; the savings also hold with a warm-up before each window, with 2,000-job windows, and with Mira's nodes switched in 512-node blocks.
 - Without a cap: 0.9%–3.0% less energy than the strongest baseline, and 23%–55% less than EASY with all nodes always on.
 
 **Where the gains come from (85% cap, energy vs. strongest baseline).**
 
 | Configuration                  | Polaris      | Mira         | Cooley  |
 |--------------------------------|--------------|--------------|---------|
+| Power-down only                | −2.3%        | −0.9%        | −1.8%   |
 | Frequency selection only       | −4.6%        | −3.1%        | −4.5%   |
 | EAPS (both)                    | −7.3%        | −3.5%        | −6.3%   |
 | EAPS vs. frequency only        | −2.8%        | −0.4% (n.s.) | −1.9%   |
@@ -72,7 +74,7 @@ Open the [v2 Colab notebook](https://colab.research.google.com/drive/1wAaVE5B3sW
 - `ANL-ALCF-DJC-MIRA_20190101_20191231.csv.gz`
 - `ANL-ALCF-DJC-COOLEY_20190101_20191231.csv.gz`
 
-It runs every policy with and without the cap, the queue-gated baseline comparison, the sensitivity sweeps, node power noise, warm-up and 2,000-job windows, the forecast comparison, and Mira with 512-node power blocks, then downloads `eaps_v2_results.zip` (unzip into `results/v2/`). `notebooks/EAPS_v2b_run.ipynb` repeats the robustness experiments for the final configuration (unzip into `results/v2b/`). The earlier notebooks ([scheduling study](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt), [ablation](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy)) reproduce the first version of the study, which used the queue-gated baseline.
+It runs every policy with and without the cap, the queue-gated baseline comparison, the sensitivity sweeps, node power noise, warm-up and 2,000-job windows, the forecast comparison, and Mira with 512-node power blocks, then downloads `eaps_v2_results.zip` (unzip into `results/v2/`). The [v2b Colab notebook](https://colab.research.google.com/drive/1qgC5uHvUgm2P7_c92EvDKjh377P0vbLf) (`notebooks/EAPS_v2b_run.ipynb`) repeats the robustness experiments for the final configuration (unzip into `results/v2b/`). `notebooks/EAPS_aurora_run.ipynb` runs the same study on the ALCF Aurora trace. The earlier notebooks ([scheduling study](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt), [ablation](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy)) reproduce the first version of the study, which used the queue-gated baseline.
 
 ### GEOPM power calibration (Kaggle)
 
@@ -144,6 +146,7 @@ notebooks/
   EAPS_revision_run.ipynb         mechanism ablation and sensitivity (Colab)
   EAPS_v2_run.ipynb               v2: corrected baselines, decomposition, robustness (Colab)
   EAPS_v2b_run.ipynb              v2b: robustness of the final configuration (Colab)
+  EAPS_aurora_run.ipynb           the full study on the ALCF Aurora trace (Colab)
 results/                per-window outputs of the main study
 results/revision/       mechanism ablation and three-system sensitivity
 figures/                generated figures and stats.json
