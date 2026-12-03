@@ -2,7 +2,7 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt)
 
-**Notebooks:** [Full v2 study (Colab)](https://colab.research.google.com/drive/1wAaVE5B3sWmyAv1qA80JPaR-olffkQLa) · [v2b robustness of the final configuration (Colab)](https://colab.research.google.com/drive/1qgC5uHvUgm2P7_c92EvDKjh377P0vbLf) · [Scheduling study, v1 (Colab)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt) · [Mechanism ablation and sensitivity (Colab)](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy) · [GEOPM power calibration (Kaggle)](https://www.kaggle.com/code/kyrianadimora/geopm-validation)  
+**Notebooks:** [Full v2 study (Colab)](https://colab.research.google.com/drive/1wAaVE5B3sWmyAv1qA80JPaR-olffkQLa) · [v2b robustness of the final configuration (Colab)](https://colab.research.google.com/drive/1qgC5uHvUgm2P7_c92EvDKjh377P0vbLf) · [Aurora study (Colab)](https://colab.research.google.com/drive/1x3Wv5N9LbzDN3ZbPh0NSke6nO9oWLVxF) · [Scheduling study, v1 (Colab)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt) · [Mechanism ablation and sensitivity (Colab)](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy) · [GEOPM power calibration (Kaggle)](https://www.kaggle.com/code/kyrianadimora/geopm-validation)  
 **Data:** [ALCF Public Data](https://reports.alcf.anl.gov/data/)  
 **Paper:** under review
 
@@ -22,32 +22,33 @@ Busy and idle node power are taken from **10.7 million GEOPM measurements** from
 
 ## Key results
 
-Production job traces from ALCF Polaris (in production), Mira (retired at the end of 2019), and Cooley (retired at the end of 2023); 40 paired windows of 500 jobs per system; 95% bootstrap confidence intervals.
+Production job traces from ALCF Aurora (exascale, in production since 2025), Polaris (in production), Mira (retired at the end of 2019), and Cooley (retired at the end of 2023); 40 paired windows of 500 jobs per system; 95% bootstrap confidence intervals.
 
-**The baseline matters.** If timeout power-down is modeled as acting only while the queue is empty, a single job blocked by the cap keeps every idle node on. Correcting this alone lowers the baseline's energy by 10.4%–15.2%, and a frequency-selecting scheduler appears to save 14.3%–17.9% against the queue-gated baseline but 3.1%–4.4% against the corrected one. All results below use baselines that power nodes down as production resource managers do.
+**The baseline matters.** If timeout power-down is modeled as acting only while the queue is empty, a single job blocked by the cap keeps every idle node on. Correcting this alone lowers the baseline's energy by 7.4%–15.2%, and a frequency-shaped admission scheduler appears to save 7.5%–17.9% against the queue-gated baseline but 0.1%–4.4% against the corrected one. All results below use baselines that power nodes down as production resource managers do.
 
 **EAPS vs. the strongest baseline under an 85% power cap** (EASY backfilling, shortest-job-first order, 30-minute timeout power-down):
 
-| System  | Energy | Throughput            | Mean wait              |
-|---------|--------|-----------------------|------------------------|
-| Polaris | −7.3%  | no significant change | no significant change  |
-| Mira    | −3.5%  | +1.8%                 | no significant change  |
-| Cooley  | −6.3%  | +5.3%                 | no significant change  |
+| System  | Energy  | Throughput            | Mean wait              |
+|---------|---------|-----------------------|------------------------|
+| Aurora  | −13.8%  | no significant change | −46.4%                 |
+| Polaris | −7.3%   | no significant change | no significant change  |
+| Mira    | −3.5%   | +1.8%                 | no significant change  |
+| Cooley  | −6.3%   | +5.3%                 | no significant change  |
 
-- No power-cap violations in any run; with node power variation drawn from the GEOPM data, a 2% admission margin removes every overshoot while EAPS still saves 5.9%–6.7%.
-- Across 17 variations of the power and timing assumptions, EAPS saves 1.1%–9.7% with every confidence interval below zero and no reliable increase in waiting time; the savings also hold with a warm-up before each window, with 2,000-job windows, and with Mira's nodes switched in 512-node blocks.
-- Without a cap: 0.9%–3.0% less energy than the strongest baseline, and 23%–55% less than EASY with all nodes always on.
+- No power-cap violations in any run; with node power variation drawn from the GEOPM data, a 2% admission margin removes every overshoot while EAPS still saves 5.9%–13.0%.
+- Across 17 variations of the power and timing assumptions, EAPS saves 1.1%–18.0% with every confidence interval below zero and no reliable increase in waiting time; the savings also hold with a warm-up before each window, with 2,000-job windows, and with Mira's nodes switched in 512-node blocks.
+- Without a cap: 0.9%–6.0% less energy than the strongest baseline, and 23%–55% less than EASY with all nodes always on.
 
-**Where the gains come from (85% cap, energy vs. strongest baseline).**
+**Where the gains come from (85% cap, energy vs. strongest baseline).** FA is frequency-shaped admission, the principle of Etinski et al. (2010) and Kammeyer et al. (2025), reimplemented within the same baseline.
 
-| Configuration                  | Polaris      | Mira         | Cooley  |
-|--------------------------------|--------------|--------------|---------|
-| Power-down only                | −2.3%        | −0.9%        | −1.8%   |
-| Frequency selection only       | −4.6%        | −3.1%        | −4.5%   |
-| EAPS (both)                    | −7.3%        | −3.5%        | −6.3%   |
-| EAPS vs. frequency only        | −2.8%        | −0.4% (n.s.) | −1.9%   |
+| Configuration                  | Aurora  | Polaris | Mira         | Cooley  |
+|--------------------------------|---------|---------|--------------|---------|
+| Power-down only                | −4.8%   | −2.3%   | −0.9%        | −1.8%   |
+| FA (frequency-shaped admission)| −8.4%   | −4.6%   | −3.1%        | −4.5%   |
+| EAPS (both)                    | −13.8%  | −7.3%   | −3.5%        | −6.3%   |
+| EAPS vs. FA                    | −5.9%   | −2.8%   | −0.4% (n.s.) | −1.9%   |
 
-**What does not pay off.** Reserving power for the head-of-queue job lengthens mean waits by 34%–223% because time limits overestimate runtimes. Even a perfect demand forecast improves power-down by at most 0.5% over the plain break-even rule. Job ordering does not change energy but governs waiting time.
+**What does not pay off.** Reserving power for the head-of-queue job lengthens mean waits by up to 223% because time limits overestimate runtimes. Even a perfect demand forecast improves power-down by at most 0.5% over the plain break-even rule. Job ordering does not change energy but governs waiting time.
 
 <p align="center">
   <img src="figures/fig_baseline.png" width="60%" alt="Effect of the baseline model"/>
@@ -62,7 +63,7 @@ Production job traces from ALCF Polaris (in production), Mira (retired at the en
 <p align="center">
   <img src="figures/fig_sensitivity.png" width="95%" alt="Sensitivity"/>
 </p>
-<p align="center"><sub>Energy change under 17 variations of the power and timing assumptions on each system (85% cap).</sub></p>
+<p align="center"><sub>Energy change under 17 variations of the power and timing assumptions on each of the four systems (85% cap).</sub></p>
 
 ## Reproducing the results
 
@@ -74,7 +75,7 @@ Open the [v2 Colab notebook](https://colab.research.google.com/drive/1wAaVE5B3sW
 - `ANL-ALCF-DJC-MIRA_20190101_20191231.csv.gz`
 - `ANL-ALCF-DJC-COOLEY_20190101_20191231.csv.gz`
 
-It runs every policy with and without the cap, the queue-gated baseline comparison, the sensitivity sweeps, node power noise, warm-up and 2,000-job windows, the forecast comparison, and Mira with 512-node power blocks, then downloads `eaps_v2_results.zip` (unzip into `results/v2/`). The [v2b Colab notebook](https://colab.research.google.com/drive/1qgC5uHvUgm2P7_c92EvDKjh377P0vbLf) (`notebooks/EAPS_v2b_run.ipynb`) repeats the robustness experiments for the final configuration (unzip into `results/v2b/`). `notebooks/EAPS_aurora_run.ipynb` runs the same study on the ALCF Aurora trace. The earlier notebooks ([scheduling study](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt), [ablation](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy)) reproduce the first version of the study, which used the queue-gated baseline.
+It runs every policy with and without the cap, the queue-gated baseline comparison, the sensitivity sweeps, node power noise, warm-up and 2,000-job windows, the forecast comparison, and Mira with 512-node power blocks, then downloads `eaps_v2_results.zip` (unzip into `results/v2/`). The [v2b Colab notebook](https://colab.research.google.com/drive/1qgC5uHvUgm2P7_c92EvDKjh377P0vbLf) (`notebooks/EAPS_v2b_run.ipynb`) repeats the robustness experiments for the final configuration (unzip into `results/v2b/`). The [Aurora Colab notebook](https://colab.research.google.com/drive/1x3Wv5N9LbzDN3ZbPh0NSke6nO9oWLVxF) (`notebooks/EAPS_aurora_run.ipynb`) runs the same study on the ALCF Aurora trace (`ANL-ALCF-DJC-AURORA_20250127_20251231.csv.gz`) and downloads `eaps_aurora_results.zip` (unzip into `results/aurora/`). The earlier notebooks ([scheduling study](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt), [ablation](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy)) reproduce the first version of the study, which used the queue-gated baseline.
 
 ### GEOPM power calibration (Kaggle)
 
