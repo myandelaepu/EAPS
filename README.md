@@ -2,7 +2,7 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt)
 
-**Notebooks:** [Full v2 study (Colab)](https://colab.research.google.com/drive/1wAaVE5B3sWmyAv1qA80JPaR-olffkQLa) · [v2b robustness of the final configuration (Colab)](https://colab.research.google.com/drive/1qgC5uHvUgm2P7_c92EvDKjh377P0vbLf) · [Aurora study (Colab)](https://colab.research.google.com/drive/1x3Wv5N9LbzDN3ZbPh0NSke6nO9oWLVxF) · [Scheduling study, v1 (Colab)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt) · [Mechanism ablation and sensitivity (Colab)](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy) · [GEOPM power calibration (Kaggle)](https://www.kaggle.com/code/kyrianadimora/geopm-validation)  
+**Notebooks:** [Full v2 study (Colab)](https://colab.research.google.com/drive/1wAaVE5B3sWmyAv1qA80JPaR-olffkQLa) · [v2b robustness of the final configuration (Colab)](https://colab.research.google.com/drive/1qgC5uHvUgm2P7_c92EvDKjh377P0vbLf) · [Aurora study (Colab)](https://colab.research.google.com/drive/1x3Wv5N9LbzDN3ZbPh0NSke6nO9oWLVxF) · [v3 capability jobs and GPU-node power (Colab)](https://colab.research.google.com/drive/1gRrStxs3l9Os3gO3-uI1mSsHkKfthA40) · [Scheduling study, v1 (Colab)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt) · [Mechanism ablation and sensitivity (Colab)](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy) · [GEOPM power calibration (Kaggle)](https://www.kaggle.com/code/kyrianadimora/geopm-validation)  
 **Data:** [ALCF Public Data](https://reports.alcf.anl.gov/data/)  
 **Paper:** under review
 
@@ -37,6 +37,8 @@ Production job traces from ALCF Aurora (exascale, in production since 2025), Pol
 
 - No power-cap violations in any run; with node power variation drawn from the GEOPM data, a 2% admission margin removes every overshoot while EAPS still saves 5.9%–13.0%.
 - Across 17 variations of the power and timing assumptions, EAPS saves 1.1%–18.0% with every confidence interval below zero and no reliable increase in waiting time; the savings also hold with a warm-up before each window, with 2,000-job windows, and with Mira's nodes switched in 512-node blocks.
+- With GPU-node power profiles anchored on published Polaris measurements (2,200 W busy; idle-to-busy ratio 0.15 or 0.25), EAPS saves 6.9%–7.2% on Polaris and 7.6%–9.7% on Aurora, and still beats FA.
+- Capability-scale jobs, up to the full machine, run under the cap at reduced frequency with no violations; EAPS keeps its advantage over FA with them included.
 - Without a cap: 0.9%–6.0% less energy than the strongest baseline, and 23%–55% less than EASY with all nodes always on.
 
 **Where the gains come from (85% cap, energy vs. strongest baseline).** FA is frequency-shaped admission, the principle of Etinski et al. (2010) and Kammeyer et al. (2025), reimplemented within the same baseline.
@@ -75,7 +77,7 @@ Open the [v2 Colab notebook](https://colab.research.google.com/drive/1wAaVE5B3sW
 - `ANL-ALCF-DJC-MIRA_20190101_20191231.csv.gz`
 - `ANL-ALCF-DJC-COOLEY_20190101_20191231.csv.gz`
 
-It runs every policy with and without the cap, the queue-gated baseline comparison, the sensitivity sweeps, node power noise, warm-up and 2,000-job windows, the forecast comparison, and Mira with 512-node power blocks, then downloads `eaps_v2_results.zip` (unzip into `results/v2/`). The [v2b Colab notebook](https://colab.research.google.com/drive/1qgC5uHvUgm2P7_c92EvDKjh377P0vbLf) (`notebooks/EAPS_v2b_run.ipynb`) repeats the robustness experiments for the final configuration (unzip into `results/v2b/`). The [Aurora Colab notebook](https://colab.research.google.com/drive/1x3Wv5N9LbzDN3ZbPh0NSke6nO9oWLVxF) (`notebooks/EAPS_aurora_run.ipynb`) runs the same study on the ALCF Aurora trace (`ANL-ALCF-DJC-AURORA_20250127_20251231.csv.gz`) and downloads `eaps_aurora_results.zip` (unzip into `results/aurora/`). The earlier notebooks ([scheduling study](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt), [ablation](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy)) reproduce the first version of the study, which used the queue-gated baseline.
+It runs every policy with and without the cap, the queue-gated baseline comparison, the sensitivity sweeps, node power noise, warm-up and 2,000-job windows, the forecast comparison, and Mira with 512-node power blocks, then downloads `eaps_v2_results.zip` (unzip into `results/v2/`). The [v2b Colab notebook](https://colab.research.google.com/drive/1qgC5uHvUgm2P7_c92EvDKjh377P0vbLf) (`notebooks/EAPS_v2b_run.ipynb`) repeats the robustness experiments for the final configuration (unzip into `results/v2b/`). The [Aurora Colab notebook](https://colab.research.google.com/drive/1x3Wv5N9LbzDN3ZbPh0NSke6nO9oWLVxF) (`notebooks/EAPS_aurora_run.ipynb`) runs the same study on the ALCF Aurora trace (`ANL-ALCF-DJC-AURORA_20250127_20251231.csv.gz`) and downloads `eaps_aurora_results.zip` (unzip into `results/aurora/`). The [v3 Colab notebook](https://colab.research.google.com/drive/1gRrStxs3l9Os3gO3-uI1mSsHkKfthA40) (`notebooks/EAPS_v3_run.ipynb`) keeps capability-scale jobs (run at reduced frequency) on all four systems and reruns Polaris and Aurora with GPU-node power profiles (unzip into `results/v3/`). The earlier notebooks ([scheduling study](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt), [ablation](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy)) reproduce the first version of the study, which used the queue-gated baseline.
 
 ### GEOPM power calibration (Kaggle)
 
@@ -108,7 +110,7 @@ python code/ea_powersim.py --trace data/ANL-ALCF-DJC-COOLEY_20190101_20191231.cs
        --policies easy_pd_sjbf,easy_pd_sjbf_dvfs,ea_nodvfs_nores,ea_nores --out results/COOLEY_decomp
 
 # Figures and statistics (v2 results)
-python code/make_figures_v2.py --v2 results/v2 --v2b results/v2b --out figures
+python code/make_figures_v2.py --v2 results/v2 --v2b results/v2b --v3 results/v3 --out figures
 
 # GEOPM node power calibration (node-disjoint hold-out); also available as a Kaggle notebook
 python code/geopm_calibrate.py --data-dir data/geopm --cap 155 \
@@ -148,6 +150,7 @@ notebooks/
   EAPS_v2_run.ipynb               v2: corrected baselines, decomposition, robustness (Colab)
   EAPS_v2b_run.ipynb              v2b: robustness of the final configuration (Colab)
   EAPS_aurora_run.ipynb           the full study on the ALCF Aurora trace (Colab)
+  EAPS_v3_run.ipynb               v3: capability jobs and GPU-node power profiles (Colab)
 results/                per-window outputs of the main study
 results/revision/       mechanism ablation and three-system sensitivity
 figures/                generated figures and stats.json
