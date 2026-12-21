@@ -3,7 +3,7 @@
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt)
 
 **Notebooks:** [Full v2 study (Colab)](https://colab.research.google.com/drive/1wAaVE5B3sWmyAv1qA80JPaR-olffkQLa) · [v2b robustness of the final configuration (Colab)](https://colab.research.google.com/drive/1qgC5uHvUgm2P7_c92EvDKjh377P0vbLf) · [Aurora study (Colab)](https://colab.research.google.com/drive/1x3Wv5N9LbzDN3ZbPh0NSke6nO9oWLVxF) · [v3 capability jobs and GPU-node power (Colab)](https://colab.research.google.com/drive/1gRrStxs3l9Os3gO3-uI1mSsHkKfthA40) · [v4 final reviewer checks (Colab)](https://colab.research.google.com/drive/1O0jauZl4yUGzVTeUICvy9vD5R_2cYp3j) · [v5 cap levels, boot-rate limits and GPU curves (Colab)](https://colab.research.google.com/drive/1TmHuLWYqY91vnS12iA04uUbncx_Yl6B-) · [Scheduling study, v1 (Colab)](https://colab.research.google.com/drive/1_8aFYXYH3f0xCaggTIrmtV_FbTyQibAt) · [Mechanism ablation and sensitivity (Colab)](https://colab.research.google.com/drive/1ZAy2AIxDlnaIOmJhB40MxMV3mFUdo-Vy) · [GEOPM power calibration (Kaggle)](https://www.kaggle.com/code/kyrianadimora/geopm-validation)  
-**Data:** [ALCF Public Data](https://reports.alcf.anl.gov/data/)  
+**Data:** [ALCF Public Data](https://reports.alcf.anl.gov/data/) · curated job traces on [IEEE DataPort](https://doi.org/10.21227/bhfr-wx19) (DOI: 10.21227/bhfr-wx19)  
 **Paper:** under review
 
 ---
